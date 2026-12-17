@@ -2,7 +2,7 @@
 
 **HackNorth: Polar Edition — Problem 1.1 ("The Grinch's Spam Letter")**  
 **Team Techie Zeekies:** Litheshan K, Lordson B, Mohanapragadeeswar S  
-**Track:** AI & ML · **Repo:** https://github.com/Litheshan07/grinchspamletter
+**Track:** AI & ML ·
 
 GrinchProof is a fast, CPU-only SMS spam and scam detector built to withstand adversarial text obfuscation. We pair a 7-trick adaptive Grinch attacker with a two-part defence—canonical text normalisation plus multi-round adversarial retraining over character n-grams `(2, 5)`—cutting adaptive attack recall drop from **94.20%** (baseline) down to **1.45%** while keeping clean ham false positives at **0.66%**.
 
