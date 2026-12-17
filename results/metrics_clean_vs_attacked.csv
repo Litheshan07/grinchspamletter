@@ -1,0 +1,4 @@
+model,threshold,clean_f1,clean_precision,clean_recall,clean_ham_fpr,attacked_f1,attacked_precision,attacked_recall,attacked_ham_fpr,recall_drop,ms_per_msg
+baseline,0.53,0.9362,0.9167,0.9565,0.0133,0.0263,0.1429,0.0145,0.0133,0.942,0.0302
+char_ngram,0.37,0.9452,0.8961,1.0,0.0177,0.6838,0.8333,0.5797,0.0177,0.4203,0.1865
+hardened,0.47,0.9714,0.9577,0.9855,0.0066,0.964,0.9571,0.971,0.0066,0.0145,0.2199

@@ -1,0 +1,1 @@
+"""GrinchProof package."""
