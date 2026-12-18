@@ -545,8 +545,8 @@
         </aside>
       </div>
 
-      <!-- Bottom Full-Width Glass Section: Grinch Log & Documented Failure Cases -->
-      <section aria-labelledby="grinch-log-heading" class="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Bottom Full-Width Glass Section: Grinch Log & Documented Failure Cases (hidden from UI) -->
+      <section aria-labelledby="grinch-log-heading" hidden class="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-sm border-b border-glass-hairline/60 pb-gutter-sm">
           <div class="flex flex-col gap-gutter-xs">
             <h2 id="grinch-log-heading" class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">
@@ -1149,7 +1149,20 @@
 
       charCount.textContent = smsInput.value.length + ' chars';
       bootstrapWorkbench().then(function () {
-        runScan();
+        const params = new URLSearchParams(window.location.search);
+        const presetParam = params.get('preset');
+        if (presetParam && PRESETS[presetParam]) {
+          smsInput.value = PRESETS[presetParam].text;
+          charCount.textContent = smsInput.value.length + ' chars';
+        }
+        if (params.get('curve') === '1' && curvePanel.hidden) {
+          btnToggleCurve.click();
+        }
+        if (params.get('attack') === '1') {
+          runAttack();
+        } else {
+          runScan();
+        }
       });
     })();
   </script>
