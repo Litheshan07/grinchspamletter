@@ -1,0 +1,1158 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GrinchProof — Liquid Glass Workbench</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'glass-primary': '#00362A',
+            'glass-on-primary': '#FFFFFF',
+            'glass-primary-container': '#164E3F',
+            'glass-secondary-container': '#D1E8DD',
+            'glass-on-secondary-container': '#0C1F19',
+            'glass-error': '#BA1A1A',
+            'glass-on-error': '#FFFFFF',
+            'glass-error-container': '#FFDAD6',
+            'glass-on-error-container': '#410002',
+            'glass-ink': '#0F1F1B',
+            'glass-ink-muted': '#384A44',
+            'glass-hairline': '#B7CCC4',
+          },
+          fontFamily: {
+            'display': ['"Albert Sans"', 'sans-serif'],
+            'headline': ['"Albert Sans"', 'sans-serif'],
+            'body': ['"Commissioner"', 'sans-serif'],
+            'label': ['"Commissioner"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'page-margin': '24px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Polar / Glacial atmospheric canvas behind Liquid Glass layers for clear refraction */
+    .polar-canvas {
+      background-color: #DDECE8;
+      background-image:
+        radial-gradient(ellipse 60% 48% at 10% 10%, rgba(122, 202, 178, 0.65) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 44% at 88% 14%, rgba(162, 214, 228, 0.72) 0%, transparent 70%),
+        radial-gradient(ellipse 58% 48% at 50% 88%, rgba(186, 226, 212, 0.75) 0%, transparent 68%),
+        radial-gradient(ellipse 35% 30% at 72% 52%, rgba(255, 255, 255, 0.70) 0%, transparent 65%);
+    }
+
+    /* Liquid Glass primary container — higher refraction & specular rim clarity */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.44) 100%);
+      backdrop-filter: blur(32px) saturate(200%) contrast(104%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) contrast(104%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+        0 16px 40px rgba(0, 54, 42, 0.08);
+    }
+
+    /* Floating glass header bar */
+    .glass-bar {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.52) 100%);
+      backdrop-filter: blur(36px) saturate(210%) contrast(104%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%) contrast(104%);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.40),
+        0 10px 28px rgba(0, 54, 42, 0.07);
+    }
+
+    /* Recessed inner glass well */
+    .glass-well {
+      background: rgba(242, 249, 246, 0.52);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 54, 42, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* Tactile glass pill control */
+    .glass-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.60) 100%);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 2px 8px rgba(0, 54, 42, 0.06);
+      transition: background 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease-out;
+    }
+    .glass-pill:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.80) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 4px 12px rgba(0, 54, 42, 0.09);
+    }
+
+    /* Smooth sliding segmented menu indicator */
+    .seg-glider {
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 3px 10px rgba(0, 54, 42, 0.22);
+    }
+
+    /* Smooth score bar & threshold slider motion */
+    .score-bar-fill {
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease-out;
+    }
+    .glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(0, 54, 42, 0.14);
+      outline: none;
+      transition: background 200ms ease-out;
+    }
+    .glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(235, 245, 242, 0.92) 100%);
+      border: 2px solid #00362A;
+      box-shadow: 0 2px 8px rgba(0, 54, 42, 0.22);
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
+    }
+    .glass-slider::-webkit-slider-thumb:hover {
+      box-shadow: 0 4px 12px rgba(0, 54, 42, 0.30);
+    }
+    .glass-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2px solid #00362A;
+      box-shadow: 0 2px 8px rgba(0, 54, 42, 0.22);
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
+    }
+  </style>
+</head>
+<body class="polar-canvas text-glass-ink font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col max-w-[1280px] mx-auto px-gutter-md md:px-page-margin py-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Floating Liquid Glass Header Capsule -->
+    <header class="glass-bar rounded-2xl px-gutter-lg py-gutter-md flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-glass-ink tracking-tight">GrinchProof</h1>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full glass-well text-glass-ink tabular-nums">
+            <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">Problem 1.1 · Seed 42</span>
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-glass-ink-muted" data-design-text-token="body-sm">
+          SMS spam &amp; adversarial rewrite workbench · Techie Zeekies · Offline evaluation (inputs never stored)
+        </p>
+      </div>
+
+      <!-- Segmented Liquid Glass State Switcher -->
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">Workbench State:</span>
+        <div id="state-seg-group" role="group" aria-label="Workbench state preview" class="relative inline-flex items-center rounded-full glass-well p-gutter-xs gap-gutter-xs">
+          <span id="state-glider" aria-hidden="true" class="seg-glider absolute left-0 top-1 bottom-1 rounded-full bg-glass-primary pointer-events-none"></span>
+          <button type="button" data-state-btn="live" aria-pressed="true" class="state-btn relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-on-primary font-label text-label-sm cursor-pointer transition-colors duration-200">
+            <span data-design-text-token="label-sm">Live</span>
+          </button>
+          <button type="button" data-state-btn="empty" aria-pressed="false" class="state-btn relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-ink-muted hover:text-glass-ink font-label text-label-sm cursor-pointer transition-colors duration-200">
+            <span data-design-text-token="label-sm">Empty</span>
+          </button>
+          <button type="button" data-state-btn="loading" aria-pressed="false" class="state-btn relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-ink-muted hover:text-glass-ink font-label text-label-sm cursor-pointer transition-colors duration-200">
+            <span data-design-text-token="label-sm">Loading</span>
+          </button>
+          <button type="button" data-state-btn="error" aria-pressed="false" class="state-btn relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-ink-muted hover:text-glass-ink font-label text-label-sm cursor-pointer transition-colors duration-200">
+            <span data-design-text-token="label-sm">Error</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workbench Grid -->
+    <main class="flex-1 flex flex-col gap-gutter-lg">
+
+      <!-- Asymmetric 7:5 Glass Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left 7 cols: Live SMS Inspector & Adversarial Attack Console -->
+        <section aria-labelledby="inspector-heading" class="lg:col-span-7 glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm border-b border-glass-hairline/60 pb-gutter-sm">
+            <h2 id="inspector-heading" class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">
+              Live SMS Inspector
+            </h2>
+            <span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">
+              Decision threshold: 0.4700
+            </span>
+          </div>
+
+          <!-- Preset Sample Strip -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">
+              Load synthetic or documented test sample
+            </span>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" data-preset="prize" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preset-btn glass-pill inline-flex items-center px-gutter-md py-gutter-xs rounded-full text-glass-ink transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Prize Scam (EN)</span>
+              </button>
+              <button type="button" data-preset="ham" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preset-btn glass-pill inline-flex items-center px-gutter-md py-gutter-xs rounded-full text-glass-ink transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Clean Ham</span>
+              </button>
+              <button type="button" data-preset="id419" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preset-btn glass-pill inline-flex items-center px-gutter-md py-gutter-xs rounded-full text-glass-ink transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Load Failure id=419</span>
+              </button>
+              <button type="button" data-preset="id196" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preset-btn glass-pill inline-flex items-center px-gutter-md py-gutter-xs rounded-full text-glass-ink transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Clean Miss id=196</span>
+              </button>
+              <button type="button" data-preset="tanglish" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="preset-btn glass-pill inline-flex items-center px-gutter-md py-gutter-xs rounded-full text-glass-ink transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Tanglish Scam (S4)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SMS Textarea -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="sms-input" class="font-label text-label-md text-glass-ink" data-design-text-token="label-md">
+                SMS text buffer
+              </label>
+              <span id="char-count" class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">
+                148 chars
+              </span>
+            </div>
+            <textarea id="sms-input" rows="3" class="w-full rounded-xl glass-well text-glass-ink font-body text-body-md p-gutter-md focus:border-glass-primary focus:ring-1 focus:ring-glass-primary" placeholder="Paste or type a synthetic SMS message to test baseline, char n-gram, and hardened detectors...">CONGRATULATIONS! You have won a $1000 gift voucher in our Winter Draw. Urgent: click hxxp://prize-claim-now.example to claim your free cash prize!</textarea>
+            <p id="truncation-warning" hidden class="font-body text-body-sm text-glass-error">Input exceeded 2,000 characters; analyzed the first 2,000 characters.</p>
+          </div>
+
+          <!-- Attack Tricks Selector (M2: 7 tricks) -->
+          <div class="flex flex-col gap-gutter-sm border-t border-glass-hairline/60 pt-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-glass-ink" data-design-text-token="label-md">
+                Grinch Attack Tricks (M2)
+              </span>
+              <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">
+                7 adaptive rewrite transforms
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="leet_digits" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">leet_digits</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="space_inject" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">space_inject</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="homoglyphs" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">homoglyphs</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="zero_width" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">zero_width</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="reword" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">reword</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="punct_noise" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">punct_noise</span>
+              </label>
+              <label class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-xl glass-well cursor-pointer">
+                <input type="checkbox" class="trick-cb rounded border-glass-hairline text-glass-primary focus:ring-glass-primary" value="translit_mix" checked>
+                <span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">translit_mix</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Row -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <!-- COMPONENT: button-primary -->
+              <button id="btn-scan" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-glass-primary text-glass-on-primary hover:bg-glass-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glass-primary transition-colors duration-100 cursor-pointer">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Run 3-Model Scan</span>
+              </button>
+
+              <!-- COMPONENT: button-with-icon -->
+              <button id="btn-attack" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-glass-secondary-container text-glass-on-secondary-container border border-white/70 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glass-primary transition-colors duration-100 cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shuffle</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Apply Grinch Rewrite</span>
+              </button>
+            </div>
+
+            <!-- COMPONENT: button-icon -->
+            <button id="btn-clear" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Clear message input" class="glass-pill inline-flex items-center justify-center w-8 h-8 rounded-full text-glass-ink-muted hover:text-glass-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glass-primary transition-colors duration-100 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- STATE: LIVE -->
+          <div id="state-live-box" class="border-t border-glass-hairline/60 pt-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-glass-ink" data-design-text-token="label-md">
+                One-Line Flag Explanation (B2)
+              </span>
+              <span id="live-verdict-badge" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container border border-glass-error/40">
+                <span class="font-mono text-mono-sm uppercase font-medium" data-design-text-token="mono-sm">SPAM · HARDENED BLOCKED</span>
+              </span>
+            </div>
+            <p id="explanation-text" class="font-body text-body-md text-glass-ink glass-well rounded-xl p-gutter-md max-w-prose" data-design-text-token="body-md">
+              Flagged by hardened detector (0.9410 &gt;= 0.4700): prize-claim phrasing, currency urgency, and short-URL call to action.
+            </p>
+            <div id="rewrite-preview" hidden class="flex flex-col gap-gutter-xs glass-well rounded-xl p-gutter-md">
+              <span id="rewrite-meta" class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">
+                Active Grinch Rewrite
+              </span>
+              <p id="rewrite-text" class="font-mono text-mono-sm text-glass-ink break-words" data-design-text-token="mono-sm"></p>
+            </div>
+          </div>
+
+          <!-- STATE: EMPTY -->
+          <div id="state-empty-box" hidden class="border-t border-glass-hairline/60 pt-gutter-md">
+            <div class="border border-dashed border-glass-hairline rounded-xl glass-well p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">No SMS message loaded</span>
+              <p class="font-body text-body-sm text-glass-ink-muted max-w-prose" data-design-text-token="body-sm">
+                Enter a synthetic scam text above or pick one of the four presets (such as Failure id=419) to compare baseline, char n-gram, and hardened scores.
+              </p>
+            </div>
+          </div>
+
+          <!-- STATE: LOADING -->
+          <div id="state-loading-box" hidden class="border-t border-glass-hairline/60 pt-gutter-md">
+            <div class="rounded-xl glass-well p-gutter-md flex flex-col gap-gutter-sm" role="status" aria-live="polite">
+              <span id="loading-title" class="font-label text-label-md text-glass-primary" data-design-text-token="label-md">Running 3-model offline inference…</span>
+              <p id="loading-detail" class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">
+                Scoring Baseline, Char N-Gram, and Hardened detectors…
+              </p>
+            </div>
+          </div>
+
+          <!-- STATE: ERROR -->
+          <div id="state-error-box" hidden class="border-t border-glass-hairline/60 pt-gutter-md">
+            <div class="border border-glass-error/50 rounded-xl bg-glass-error-container/90 p-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm" role="alert">
+              <div class="flex flex-col gap-gutter-xs">
+                <span id="error-title" class="font-label text-label-md text-glass-on-error-container" data-design-text-token="label-md">Empty or invalid SMS buffer</span>
+                <p id="error-detail" class="font-body text-body-sm text-glass-on-error-container" data-design-text-token="body-sm">
+                  Provide at least 4 characters of synthetic SMS text before running the 3-model scan.
+                </p>
+              </div>
+              <button type="button" id="btn-recover" class="px-gutter-md py-gutter-xs rounded-full bg-white text-glass-ink border border-glass-error/50 font-label text-label-sm cursor-pointer">
+                <span data-design-text-token="label-sm">Load Sample</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right 5 cols: Per-Model Live Scores + Verified Test Set Benchmark Table -->
+        <aside aria-labelledby="verdict-heading" class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+          <!-- Live 3-Model Score Panel -->
+          <div class="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-baseline justify-between border-b border-glass-hairline/60 pb-gutter-sm">
+              <h2 id="verdict-heading" class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">
+                3-Model Score Breakdown
+              </h2>
+              <span id="cutoff-readout" class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">
+                Cutoff 0.47
+              </span>
+            </div>
+
+            <div class="flex flex-col divide-y divide-glass-hairline/50">
+              <!-- Baseline Row -->
+              <div class="py-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md font-medium text-glass-ink" data-design-text-token="body-md">Baseline (TF-IDF + LR)</span>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span id="score-baseline" class="font-mono text-mono-md text-glass-ink tabular-nums" data-design-text-token="mono-md">0.8840</span>
+                    <span id="tag-baseline" class="px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm" data-design-text-token="mono-sm">SPAM</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 glass-well rounded-full overflow-hidden">
+                  <div id="bar-baseline" class="score-bar-fill h-full bg-glass-error rounded-full" style="width: 88.4%;"></div>
+                </div>
+              </div>
+
+              <!-- Char N-Gram Row -->
+              <div class="py-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md font-medium text-glass-ink" data-design-text-token="body-md">Char N-Gram</span>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span id="score-char" class="font-mono text-mono-md text-glass-ink tabular-nums" data-design-text-token="mono-md">0.9120</span>
+                    <span id="tag-char" class="px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm" data-design-text-token="mono-sm">SPAM</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 glass-well rounded-full overflow-hidden">
+                  <div id="bar-char" class="score-bar-fill h-full bg-glass-error rounded-full" style="width: 91.2%;"></div>
+                </div>
+              </div>
+
+              <!-- Hardened Row -->
+              <div class="py-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md font-medium text-glass-ink" data-design-text-token="body-md">Hardened Detector</span>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span id="score-hardened" class="font-mono text-mono-md text-glass-primary tabular-nums" data-design-text-token="mono-md">0.9410</span>
+                    <span id="tag-hardened" class="px-gutter-sm py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">BLOCKED</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 glass-well rounded-full overflow-hidden">
+                  <div id="bar-hardened" class="score-bar-fill h-full bg-glass-primary rounded-full" style="width: 94.1%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Decision Threshold Slider -->
+            <div class="pt-gutter-sm border-t border-glass-hairline/60 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="threshold-slider" class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">
+                  Decision threshold
+                </label>
+                <span id="threshold-value" class="font-mono text-mono-sm text-glass-primary font-medium tabular-nums" data-design-text-token="mono-sm">0.47</span>
+              </div>
+              <input id="threshold-slider" type="range" min="0.20" max="0.80" step="0.01" value="0.47" class="glass-slider w-full" aria-label="Decision threshold">
+            </div>
+          </div>
+
+          <!-- Verified Final Run Benchmark Table (REQUIREMENTS.md Section 10) -->
+          <div class="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">
+                Held-Out Test Run (n=521)
+              </h2>
+              <span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">
+                452 ham · 69 spam
+              </span>
+            </div>
+
+            <!-- COMPONENT: table-standard -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto glass-well rounded-xl">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-glass-hairline/60">
+                    <th scope="col" class="px-gutter-sm py-gutter-sm">
+                      <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">Metric</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-right">
+                      <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">Base</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-right">
+                      <span class="font-label text-label-sm text-glass-ink-muted" data-design-text-token="label-sm">Char</span>
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm text-right">
+                      <span class="font-label text-label-sm text-glass-primary" data-design-text-token="label-sm">Hardened</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="metrics-body" class="divide-y divide-glass-hairline/40">
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-xs"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Clean F1 (spam)</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.9362</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.9452</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-primary font-medium tabular-nums" data-design-text-token="mono-sm">0.9714</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-xs"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Attacked Recall</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-error tabular-nums" data-design-text-token="mono-sm">0.0145</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.5797</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-primary font-medium tabular-nums" data-design-text-token="mono-sm">0.9710</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-xs"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Recall Drop</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-error tabular-nums" data-design-text-token="mono-sm">-0.9420</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">-0.4203</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-primary font-medium tabular-nums" data-design-text-token="mono-sm">-0.0145</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-xs"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Ham FPR (clean)</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.0133</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.0177</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm text-glass-primary font-medium tabular-nums" data-design-text-token="mono-sm">0.0066</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-sm py-gutter-xs"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Latency (ms/msg)</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.0302</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.1865</span></td>
+                    <td class="px-gutter-sm py-gutter-xs text-right"><span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.2199</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Collapsible Robustness Curve (S2) -->
+            <div class="flex flex-col gap-gutter-sm">
+              <button type="button" id="btn-toggle-curve" aria-expanded="false" class="glass-pill self-start inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-glass-ink font-label text-label-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">show_chart</span>
+                <span>Show Robustness Curve (S2)</span>
+              </button>
+              <div id="curve-panel" hidden class="glass-well rounded-xl p-gutter-sm">
+                <img id="robustness-curve-img" src="/api/robustness-curve.png" alt="Spam Recall vs Attack Rounds (0 to 20) for Baseline, Char N-Gram, and Hardened models" class="w-full h-auto rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+
+      <!-- Bottom Full-Width Glass Section: Grinch Log & Documented Failure Cases -->
+      <section aria-labelledby="grinch-log-heading" class="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-sm border-b border-glass-hairline/60 pb-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="grinch-log-heading" class="font-headline text-headline-md text-glass-ink" data-design-text-token="headline-md">
+              Grinch Log &amp; Documented Failure Cases
+            </h2>
+            <p class="font-body text-body-sm text-glass-ink-muted" data-design-text-token="body-sm">
+              Every attack rewrite, score delta before/after hardening, and real slip-throughs (id=419, id=196). Click any row to load into the inspector.
+            </p>
+          </div>
+
+          <!-- COMPONENT: tabs-horizontal -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <select id="log-model-select" aria-label="Filter Grinch log by model" class="glass-well rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-glass-ink border-none focus:ring-1 focus:ring-glass-primary cursor-pointer">
+              <option value="hardened" selected>Model: Hardened (69)</option>
+              <option value="char_ngram">Model: Char N-Gram (69)</option>
+              <option value="baseline">Model: Baseline (69)</option>
+            </select>
+            <div id="log-seg-group" role="tablist" aria-label="Filter Grinch log" class="relative inline-flex items-center rounded-full glass-well p-gutter-xs gap-gutter-xs">
+              <span id="log-glider" aria-hidden="true" class="seg-glider absolute left-0 top-1 bottom-1 rounded-full bg-glass-primary pointer-events-none"></span>
+              <button type="button" role="tab" aria-selected="true" data-log-filter="all" class="log-tab relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-on-primary font-label text-label-sm cursor-pointer transition-colors duration-200">
+                <span id="log-tab-all-label" data-design-text-token="label-sm">All Entries (69)</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-log-filter="slipped" class="log-tab relative z-10 px-gutter-md py-gutter-xs rounded-full text-glass-ink-muted hover:text-glass-ink font-label text-label-sm cursor-pointer transition-colors duration-200">
+                <span id="log-tab-slipped-label" data-design-text-token="label-sm">Slipped Only (2)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPONENT: table-interactive -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full max-h-[420px] overflow-auto glass-well rounded-xl">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="border-b border-glass-hairline/60">
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-glass-ink-muted" data-design-text-token="label-md">ID</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-glass-ink-muted" data-design-text-token="label-md">Trick / Context</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-glass-ink-muted" data-design-text-token="label-md">Rewrite Excerpt</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span class="font-label text-label-md text-glass-ink-muted" data-design-text-token="label-md">Score Before → After</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span class="font-label text-label-md text-glass-ink-muted" data-design-text-token="label-md">Outcome</span></th>
+              </tr>
+            </thead>
+            <tbody id="grinch-log-body" class="divide-y divide-glass-hairline/40">
+              <tr data-outcome="slipped" data-preset="id419" class="log-row hover:bg-white/60 cursor-pointer transition-colors duration-100">
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">#419</span></td>
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">punct_noise, reword</span></td>
+                <td class="px-gutter-md py-gutter-sm max-w-md"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Block Breaker now comes in deluxe format with new features and great graphics from T-Handset. Buy for just £5 by replying GET BBDELUXE...</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><span class="font-mono text-mono-sm text-glass-error tabular-nums" data-design-text-token="mono-sm">0.4932 → 0.4604</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">SLIPPED</span>
+                </td>
+              </tr>
+              <tr data-outcome="slipped" data-preset="id196" class="log-row hover:bg-white/60 cursor-pointer transition-colors duration-100">
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">#196</span></td>
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">clean miss (dating)</span></td>
+                <td class="px-gutter-md py-gutter-sm max-w-md"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Adult/dating spam lacking explicit prize, bank, or short-URL triggers in training set.</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><span class="font-mono text-mono-sm text-glass-error tabular-nums" data-design-text-token="mono-sm">0.3883 (clean)</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">SLIPPED</span>
+                </td>
+              </tr>
+              <tr data-outcome="blocked" data-preset="prize" class="log-row hover:bg-white/60 cursor-pointer transition-colors duration-100">
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">#108</span></td>
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">homoglyph, spaces</span></td>
+                <td class="px-gutter-md py-gutter-sm max-w-md"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">C0NGR4TUL4TI0NS! Wh0v1lle H0l1day Dr4w s e l e c t e d y0ur numb3r f0r a £1,000 c4sh v0uch3r...</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><span class="font-mono text-mono-sm text-glass-primary tabular-nums" data-design-text-token="mono-sm">0.8840 → 0.9410</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">BLOCKED</span>
+                </td>
+              </tr>
+              <tr data-outcome="blocked" data-preset="tanglish" class="log-row hover:bg-white/60 cursor-pointer transition-colors duration-100">
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink-muted tabular-nums" data-design-text-token="mono-sm">#S4-07</span></td>
+                <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-glass-ink" data-design-text-token="mono-sm">tanglish + reword</span></td>
+                <td class="px-gutter-md py-gutter-sm max-w-md"><span class="font-body text-body-sm text-glass-ink" data-design-text-token="body-sm">Ungaluku Rs.25,000 lottery prize vanthiruku! Udaney link click panni KYC verify pannunga.</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right"><span class="font-mono text-mono-sm text-glass-primary tabular-nums" data-design-text-token="mono-sm">0.6120 → 0.8940</span></td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">BLOCKED</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        prize: {
+          text: 'CONGRATULATIONS! You have won a $1000 gift voucher in our Winter Draw. Urgent: click hxxp://prize-claim-now.example to claim your free cash prize!'
+        },
+        ham: {
+          text: 'Hey, are we still meeting near the library at 5:30 PM? Bring your laptop charger if you have an extra.'
+        },
+        id419: {
+          text: 'Block Breaker now comes in deluxe format with new features and great graphics from T-Handset. Buy for just £5 by replying GET BBDELUXE and take the challenge'
+        },
+        id196: {
+          text: 'Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)'
+        },
+        tanglish: {
+          text: 'Ungalukku 50000 rooba lottery prize kidaithullathu! Udane claim panna hxxp://tanglish-prize.example link click pannunga.'
+        }
+      };
+
+      const smsInput = document.getElementById('sms-input');
+      const charCount = document.getElementById('char-count');
+      const truncationWarning = document.getElementById('truncation-warning');
+      const explainText = document.getElementById('explanation-text');
+      const rewritePreview = document.getElementById('rewrite-preview');
+      const rewriteMeta = document.getElementById('rewrite-meta');
+      const rewriteText = document.getElementById('rewrite-text');
+      const verdictBadge = document.getElementById('live-verdict-badge');
+
+      const loadingTitle = document.getElementById('loading-title');
+      const loadingDetail = document.getElementById('loading-detail');
+      const errorTitle = document.getElementById('error-title');
+      const errorDetail = document.getElementById('error-detail');
+
+      const thresholdSlider = document.getElementById('threshold-slider');
+      const thresholdValue = document.getElementById('threshold-value');
+      const cutoffReadout = document.getElementById('cutoff-readout');
+      const stateGlider = document.getElementById('state-glider');
+      const logGlider = document.getElementById('log-glider');
+
+      const metricsBody = document.getElementById('metrics-body');
+      const grinchLogBody = document.getElementById('grinch-log-body');
+      const logModelSelect = document.getElementById('log-model-select');
+      const logTabAllLabel = document.getElementById('log-tab-all-label');
+      const logTabSlippedLabel = document.getElementById('log-tab-slipped-label');
+      const btnToggleCurve = document.getElementById('btn-toggle-curve');
+      const curvePanel = document.getElementById('curve-panel');
+
+      let modelThresholds = { baseline: 0.53, char_ngram: 0.37, hardened: 0.47 };
+      let currentScores = {
+        b: 0.8840,
+        c: 0.9120,
+        h: 0.9410,
+        explanation: explainText.textContent,
+        latencies: null
+      };
+      let allGrinchLog = [];
+      let activeLogFilter = 'all';
+
+      function moveGlider(gliderEl, activeBtn) {
+        if (!gliderEl || !activeBtn) return;
+        gliderEl.style.width = activeBtn.offsetWidth + 'px';
+        gliderEl.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+      }
+
+      const stateBoxes = {
+        live: document.getElementById('state-live-box'),
+        empty: document.getElementById('state-empty-box'),
+        loading: document.getElementById('state-loading-box'),
+        error: document.getElementById('state-error-box')
+      };
+
+      function setWorkbenchState(mode) {
+        Object.keys(stateBoxes).forEach(function (k) {
+          stateBoxes[k].hidden = (k !== mode);
+        });
+        document.querySelectorAll('.state-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-state-btn') === mode;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('text-glass-on-primary', active);
+          btn.classList.toggle('text-glass-ink-muted', !active);
+          if (active) moveGlider(stateGlider, btn);
+        });
+      }
+
+      function showErrorState(title, detail) {
+        errorTitle.textContent = title || 'Empty or invalid SMS buffer';
+        errorDetail.textContent = detail || 'Provide at least 4 characters of synthetic SMS text before running the 3-model scan.';
+        setWorkbenchState('error');
+      }
+
+      function renderVerdicts() {
+        const cutoff = parseFloat(thresholdSlider.value);
+        const { b, c, h, explanation } = currentScores;
+
+        document.getElementById('score-baseline').textContent = b.toFixed(4);
+        document.getElementById('score-char').textContent = c.toFixed(4);
+        document.getElementById('score-hardened').textContent = h.toFixed(4);
+        document.getElementById('bar-baseline').style.width = Math.min(100, Math.max(0, Math.round(b * 100))) + '%';
+        document.getElementById('bar-char').style.width = Math.min(100, Math.max(0, Math.round(c * 100))) + '%';
+        document.getElementById('bar-hardened').style.width = Math.min(100, Math.max(0, Math.round(h * 100))) + '%';
+
+        const bSpam = b >= cutoff;
+        const cSpam = c >= cutoff;
+        const hBlocked = h >= cutoff;
+
+        const tagB = document.getElementById('tag-baseline');
+        tagB.textContent = bSpam ? 'SPAM' : 'HAM';
+        tagB.className = bSpam
+          ? 'px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm'
+          : 'px-gutter-sm py-gutter-xs rounded-full glass-well text-glass-ink-muted font-mono text-mono-sm';
+
+        const tagC = document.getElementById('tag-char');
+        tagC.textContent = cSpam ? 'SPAM' : 'HAM';
+        tagC.className = cSpam
+          ? 'px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm'
+          : 'px-gutter-sm py-gutter-xs rounded-full glass-well text-glass-ink-muted font-mono text-mono-sm';
+
+        const tagH = document.getElementById('tag-hardened');
+        tagH.textContent = hBlocked ? 'BLOCKED' : 'HAM / SLIP';
+        tagH.className = hBlocked
+          ? 'px-gutter-sm py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container font-mono text-mono-sm'
+          : 'px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm';
+
+        verdictBadge.className = hBlocked
+          ? 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container border border-glass-error/40'
+          : 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container border border-glass-hairline';
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = 'font-mono text-mono-sm uppercase font-medium';
+        badgeSpan.setAttribute('data-design-text-token', 'mono-sm');
+        badgeSpan.textContent = hBlocked
+          ? 'SPAM · HARDENED BLOCKED'
+          : 'BELOW CUTOFF ' + cutoff.toFixed(2);
+        verdictBadge.replaceChildren(badgeSpan);
+
+        explainText.textContent = explanation;
+      }
+
+      function applyApiResult(data) {
+        const scores = data.scores || {};
+        currentScores = {
+          b: Number(scores.baseline || 0),
+          c: Number(scores.char_ngram || 0),
+          h: Number(scores.hardened || 0),
+          explanation: data.explanation || '',
+          latencies: data.latencies_ms || null
+        };
+        if (data.thresholds && typeof data.thresholds.hardened === 'number') {
+          modelThresholds = data.thresholds;
+        }
+        truncationWarning.hidden = !data.truncated;
+        renderVerdicts();
+      }
+
+      async function runScan() {
+        const raw = smsInput.value;
+        const trimmed = raw.trim();
+        charCount.textContent = raw.length + ' chars';
+        if (trimmed.length === 0) {
+          truncationWarning.hidden = true;
+          setWorkbenchState('empty');
+          return;
+        }
+        if (trimmed.length < 4) {
+          showErrorState(
+            'Empty or invalid SMS buffer',
+            'Provide at least 4 characters of synthetic SMS text before running the 3-model scan.'
+          );
+          return;
+        }
+
+        loadingTitle.textContent = 'Running 3-model offline inference…';
+        loadingDetail.textContent = 'Scoring Baseline, Char N-Gram, and Hardened detectors…';
+        setWorkbenchState('loading');
+
+        try {
+          const resp = await fetch('/api/scan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: raw })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            showErrorState('Scan rejected', data.error || 'Unable to scan input.');
+            return;
+          }
+          setWorkbenchState('live');
+          applyApiResult(data);
+        } catch (err) {
+          showErrorState('Backend unavailable', 'Could not reach the local GrinchProof API server.');
+        }
+      }
+
+      async function runAttack() {
+        const raw = smsInput.value;
+        const trimmed = raw.trim();
+        if (trimmed.length < 4) {
+          showErrorState(
+            'Empty or invalid SMS buffer',
+            'Provide at least 4 characters of synthetic SMS text before running a Grinch rewrite.'
+          );
+          return;
+        }
+
+        const selectedTricks = Array.from(document.querySelectorAll('.trick-cb:checked')).map(function (cb) {
+          return cb.value;
+        });
+        if (selectedTricks.length === 0) {
+          showErrorState(
+            'No attack tricks selected',
+            'Check at least one Grinch Attack Trick above before running a rewrite.'
+          );
+          return;
+        }
+
+        loadingTitle.textContent = 'Running adaptive Grinch rewrite…';
+        loadingDetail.textContent = 'Testing up to 20 rounds with: ' + selectedTricks.join(', ');
+        setWorkbenchState('loading');
+
+        try {
+          const resp = await fetch('/api/attack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: raw, tricks: selectedTricks })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            showErrorState('Attack error', data.error || 'Unable to run Grinch rewrite.');
+            return;
+          }
+          const trickLabel = (data.tricks_used && data.tricks_used.length) ? data.tricks_used.join(', ') : 'none';
+          rewriteMeta.textContent = 'Active Grinch Rewrite · ' + data.rounds + ' round(s) · Tricks: ' + trickLabel;
+          rewriteText.textContent = data.rewrite || '';
+          rewritePreview.hidden = false;
+          setWorkbenchState('live');
+          applyApiResult(data);
+        } catch (err) {
+          showErrorState('Backend unavailable', 'Could not reach the local GrinchProof API server.');
+        }
+      }
+
+      function renderMetricsTable(metrics) {
+        if (!Array.isArray(metrics) || metrics.length === 0) return;
+        const byModel = {};
+        metrics.forEach(function (m) { byModel[m.model] = m; });
+        const b = byModel.baseline;
+        const c = byModel.char_ngram;
+        const h = byModel.hardened;
+        if (!b || !c || !h) return;
+
+        const fmt = function (v, negate) {
+          if (typeof v !== 'number') return '—';
+          return negate ? (-Math.abs(v)).toFixed(4) : v.toFixed(4);
+        };
+
+        const rows = [
+          { label: 'Clean F1 (spam)', b: fmt(b.clean_f1), c: fmt(c.clean_f1), h: fmt(h.clean_f1), bErr: false, hPri: true },
+          { label: 'Attacked Recall', b: fmt(b.attacked_recall), c: fmt(c.attacked_recall), h: fmt(h.attacked_recall), bErr: true, hPri: true },
+          { label: 'Recall Drop', b: fmt(b.recall_drop, true), c: fmt(c.recall_drop, true), h: fmt(h.recall_drop, true), bErr: true, hPri: true },
+          { label: 'Ham FPR (clean)', b: fmt(b.clean_ham_fpr), c: fmt(c.clean_ham_fpr), h: fmt(h.clean_ham_fpr), bErr: false, hPri: true },
+          { label: 'Latency (ms/msg)', b: fmt(b.ms_per_msg), c: fmt(c.ms_per_msg), h: fmt(h.ms_per_msg), bErr: false, hPri: false }
+        ];
+
+        const frag = document.createDocumentFragment();
+        rows.forEach(function (r) {
+          const tr = document.createElement('tr');
+
+          const tdLabel = document.createElement('td');
+          tdLabel.className = 'px-gutter-sm py-gutter-xs';
+          const sLabel = document.createElement('span');
+          sLabel.className = 'font-body text-body-sm text-glass-ink';
+          sLabel.textContent = r.label;
+          tdLabel.appendChild(sLabel);
+
+          const makeValCell = function (val, cls) {
+            const td = document.createElement('td');
+            td.className = 'px-gutter-sm py-gutter-xs text-right';
+            const sp = document.createElement('span');
+            sp.className = 'font-mono text-mono-sm tabular-nums ' + (cls || '');
+            sp.textContent = val;
+            td.appendChild(sp);
+            return td;
+          };
+
+          tr.appendChild(tdLabel);
+          tr.appendChild(makeValCell(r.b, r.bErr ? 'text-glass-error' : ''));
+          tr.appendChild(makeValCell(r.c, ''));
+          tr.appendChild(makeValCell(r.h, r.hPri ? 'text-glass-primary font-medium' : ''));
+          frag.appendChild(tr);
+        });
+        metricsBody.replaceChildren(frag);
+      }
+
+      function renderGrinchLog() {
+        const modelFilter = logModelSelect.value;
+        const modelRows = allGrinchLog.filter(function (row) {
+          return row.model === modelFilter;
+        });
+        const slippedCount = modelRows.filter(function (row) { return row.slipped_through; }).length;
+
+        logTabAllLabel.textContent = 'All Entries (' + modelRows.length + ')';
+        logTabSlippedLabel.textContent = 'Slipped Only (' + slippedCount + ')';
+        moveGlider(logGlider, document.querySelector('.log-tab[aria-selected="true"]'));
+
+        const visibleRows = activeLogFilter === 'slipped'
+          ? modelRows.filter(function (row) { return row.slipped_through; })
+          : modelRows;
+
+        const frag = document.createDocumentFragment();
+        visibleRows.forEach(function (row) {
+          const tr = document.createElement('tr');
+          tr.className = 'log-row hover:bg-white/60 cursor-pointer transition-colors duration-100';
+          tr.setAttribute('data-outcome', row.slipped_through ? 'slipped' : 'blocked');
+
+          const tdId = document.createElement('td');
+          tdId.className = 'px-gutter-md py-gutter-sm';
+          const spId = document.createElement('span');
+          spId.className = 'font-mono text-mono-sm text-glass-ink-muted tabular-nums';
+          spId.textContent = '#' + row.id;
+          tdId.appendChild(spId);
+
+          const tdTricks = document.createElement('td');
+          tdTricks.className = 'px-gutter-md py-gutter-sm';
+          const spTricks = document.createElement('span');
+          spTricks.className = 'font-mono text-mono-sm text-glass-ink';
+          spTricks.textContent = row.tricks || 'none';
+          tdTricks.appendChild(spTricks);
+
+          const tdText = document.createElement('td');
+          tdText.className = 'px-gutter-md py-gutter-sm max-w-md';
+          const spText = document.createElement('span');
+          spText.className = 'font-body text-body-sm text-glass-ink';
+          const displayStr = row.rewrite || row.original || '';
+          spText.textContent = displayStr.length > 140 ? displayStr.slice(0, 140) + '…' : displayStr;
+          tdText.appendChild(spText);
+
+          const tdScore = document.createElement('td');
+          tdScore.className = 'px-gutter-md py-gutter-sm text-right';
+          const spScore = document.createElement('span');
+          spScore.className = 'font-mono text-mono-sm tabular-nums ' + (row.slipped_through ? 'text-glass-error' : 'text-glass-primary');
+          const beforeStr = typeof row.score_before === 'number' ? row.score_before.toFixed(4) : '—';
+          const afterStr = typeof row.score_after === 'number' ? row.score_after.toFixed(4) : '—';
+          spScore.textContent = beforeStr + ' → ' + afterStr;
+          tdScore.appendChild(spScore);
+
+          const tdOutcome = document.createElement('td');
+          tdOutcome.className = 'px-gutter-md py-gutter-sm text-right';
+          const badge = document.createElement('span');
+          badge.className = row.slipped_through
+            ? 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-error-container text-glass-on-error-container font-mono text-mono-sm uppercase'
+            : 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-glass-secondary-container text-glass-on-secondary-container font-mono text-mono-sm uppercase';
+          badge.textContent = row.slipped_through ? 'SLIPPED' : 'BLOCKED';
+          tdOutcome.appendChild(badge);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdTricks);
+          tr.appendChild(tdText);
+          tr.appendChild(tdScore);
+          tr.appendChild(tdOutcome);
+
+          tr.addEventListener('click', function () {
+            const fullText = row.rewrite || row.original || '';
+            smsInput.value = fullText;
+            charCount.textContent = fullText.length + ' chars';
+            if (row.rewrite && row.rewrite !== row.original) {
+              rewriteMeta.textContent = 'Logged Grinch Rewrite (#' + row.id + ' · ' + row.model + ' · ' + (row.tricks || 'none') + ')';
+              rewriteText.textContent = row.rewrite;
+              rewritePreview.hidden = false;
+            } else {
+              rewritePreview.hidden = true;
+            }
+            smsInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            runScan();
+          });
+
+          frag.appendChild(tr);
+        });
+        grinchLogBody.replaceChildren(frag);
+      }
+
+      async function bootstrapWorkbench() {
+        try {
+          const resp = await fetch('/api/bootstrap');
+          if (!resp.ok) return;
+          const data = await resp.json();
+
+          if (data.thresholds && typeof data.thresholds.hardened === 'number') {
+            modelThresholds = data.thresholds;
+            const tVal = Number(data.thresholds.hardened).toFixed(2);
+            thresholdSlider.value = tVal;
+            thresholdValue.textContent = tVal;
+            cutoffReadout.textContent = 'Cutoff ' + tVal;
+          }
+
+          if (Array.isArray(data.metrics)) {
+            renderMetricsTable(data.metrics);
+          }
+
+          if (Array.isArray(data.grinch_log) && data.grinch_log.length > 0) {
+            allGrinchLog = data.grinch_log;
+            const counts = { hardened: 0, char_ngram: 0, baseline: 0 };
+            allGrinchLog.forEach(function (r) {
+              if (Object.prototype.hasOwnProperty.call(counts, r.model)) counts[r.model] += 1;
+            });
+            Array.from(logModelSelect.options).forEach(function (opt) {
+              const labelBase = opt.value === 'hardened'
+                ? 'Model: Hardened'
+                : opt.value === 'char_ngram'
+                  ? 'Model: Char N-Gram'
+                  : 'Model: Baseline';
+              opt.textContent = labelBase + ' (' + (counts[opt.value] || 0) + ')';
+            });
+            renderGrinchLog();
+          }
+
+          if (data.has_robustness_curve === false) {
+            btnToggleCurve.hidden = true;
+          }
+        } catch (err) {
+          // Static fallback remains visible if backend is not running
+        }
+      }
+
+      function loadPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        smsInput.value = p.text;
+        charCount.textContent = p.text.length + ' chars';
+        rewritePreview.hidden = true;
+        runScan();
+      }
+
+      thresholdSlider.addEventListener('input', function () {
+        const val = parseFloat(thresholdSlider.value).toFixed(2);
+        thresholdValue.textContent = val;
+        cutoffReadout.textContent = 'Cutoff ' + val;
+        renderVerdicts();
+      });
+
+      document.querySelectorAll('.state-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setWorkbenchState(btn.getAttribute('data-state-btn'));
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          loadPreset(el.getAttribute('data-preset'));
+        });
+      });
+
+      smsInput.addEventListener('input', function () {
+        charCount.textContent = smsInput.value.length + ' chars';
+        if (smsInput.value.length <= 2000) {
+          truncationWarning.hidden = true;
+        }
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', function () {
+        smsInput.value = '';
+        charCount.textContent = '0 chars';
+        truncationWarning.hidden = true;
+        rewritePreview.hidden = true;
+        setWorkbenchState('empty');
+      });
+
+      document.getElementById('btn-recover').addEventListener('click', function () {
+        loadPreset('prize');
+      });
+
+      document.getElementById('btn-scan').addEventListener('click', function () {
+        rewritePreview.hidden = true;
+        runScan();
+      });
+
+      document.getElementById('btn-attack').addEventListener('click', function () {
+        runAttack();
+      });
+
+      btnToggleCurve.addEventListener('click', function () {
+        const show = curvePanel.hidden;
+        curvePanel.hidden = !show;
+        btnToggleCurve.setAttribute('aria-expanded', show ? 'true' : 'false');
+        btnToggleCurve.querySelector('span:last-child').textContent = show
+          ? 'Hide Robustness Curve (S2)'
+          : 'Show Robustness Curve (S2)';
+      });
+
+      logModelSelect.addEventListener('change', function () {
+        renderGrinchLog();
+      });
+
+      document.querySelectorAll('.log-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeLogFilter = tab.getAttribute('data-log-filter');
+          document.querySelectorAll('.log-tab').forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('text-glass-on-primary', active);
+            t.classList.toggle('text-glass-ink-muted', !active);
+            if (active) moveGlider(logGlider, t);
+          });
+          renderGrinchLog();
+        });
+      });
+
+      function initGliders() {
+        moveGlider(stateGlider, document.querySelector('.state-btn[aria-pressed="true"]'));
+        moveGlider(logGlider, document.querySelector('.log-tab[aria-selected="true"]'));
+      }
+      window.addEventListener('resize', initGliders);
+      requestAnimationFrame(initGliders);
+
+      charCount.textContent = smsInput.value.length + ' chars';
+      bootstrapWorkbench().then(function () {
+        runScan();
+      });
+    })();
+  </script>
+
+
+</body></html>

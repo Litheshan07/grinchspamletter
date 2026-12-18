@@ -4,7 +4,7 @@ ifeq ($(OS),Windows_NT)
 	VENV_PY := .venv/Scripts/python.exe
 endif
 
-.PHONY: setup data train attack harden evaluate demo test all
+.PHONY: setup data train attack harden evaluate demo web test all
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -28,6 +28,9 @@ evaluate:
 
 demo:
 	$(VENV_PY) -m streamlit run app/streamlit_app.py
+
+web:
+	$(VENV_PY) -m app.web_app
 
 test:
 	$(VENV_PY) -m pytest -v
